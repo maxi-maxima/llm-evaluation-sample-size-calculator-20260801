@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.9"
+      - run: python -m unittest discover -s tests -v
+      - run: python -m py_compile llm_evaluation_sample_size_calculator_20260801/*.py tests/test_cli.py
+      - run: python -m llm_evaluation_sample_size_calculator_20260801.cli --scenarios-csv examples/scenarios.csv | python -m json.tool > /dev/null
